@@ -1,0 +1,16 @@
+Time: 2026-12-22 16:13:36
+Softversion: PD2502B_A_17.1.13.26.W10.V000L1
+Build fingerprint: 'vivo/PD2502/PD2502:17/CP2A.260605.016_V000L1/261209140248:user/release-keys'
+Cmdline: com.repro.boringlayout
+pid: 30375, signal 6 (SIGABRT)
+Abort message: 'ubsan: mul-overflow by 0x0000006fd3817614'
+
+backtrace:
+      #00 pc 00000000000ca9c0  /apex/com.android.runtime/lib64/bionic/libc.so (abort+160) (BuildId: 9dc1b229ba2b13ef9bd6a6fbca6b46d7)
+      #01 pc 0000000000180bc0  /system/lib64/libminikin.so (abort_with_message(char const*, unsigned long)+660) (BuildId: 8662fdd546e68756934f67e0808be3f7)
+      #02 pc 0000000000180c5c  /system/lib64/libminikin.so (__ubsan_handle_mul_overflow_minimal_abort+48) (BuildId: 8662fdd546e68756934f67e0808be3f7)
+      #03 pc 000000000019e610  /system/lib64/libminikin.so (std::__1::vector<float, std::__1::allocator<float>>::__append(unsigned long, float const&)+464) (BuildId: 8662fdd546e68756934f67e0808be3f7)
+      #04 pc 00000000001de87c  /system/lib64/libminikin.so (minikin::MeasuredData::boringLayoutUseMeasuredDataDoFLayout(minikin::U16StringPiece const&, float, bool, bool, bool, bool, bool, bool, int, int)+348) (BuildId: 8662fdd546e68756934f67e0808be3f7)
+      #05 pc 0000000000a0b644  /system/lib64/libhwui.so (android::nBoringLayoutUseMeasuredDataDoFLayout(_JNIEnv*, _jclass*, long, _jcharArray*, int, float, unsigned char, unsigned char, unsigned char, unsigned char, unsigned char, unsigned char, int, int) (.__uniq.315367260372103976452391561977897964053)+244) (BuildId: a4956b4387242f754d16f11dff898cd3)
+      #12 pc 00000000001b2680  /system/framework/framework.jar (offset 0x97c000) (android.graphics.text.MeasuredData.boringLayoutUseMeasuredDataDoFLayout+0)
+      #17 pc 0000000000173d4c  /system/framework/framework.jar (offset 0x97c000) (android.graphics.Paint.boringLayoutUseMeasuredDataDoFLayout+0)
