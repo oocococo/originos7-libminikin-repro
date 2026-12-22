@@ -1,6 +1,6 @@
 # OriginOS 7 / Android 17 `libminikin.so` Heap Corruption Reproducer
 
-Minimal reproducer and crash evidence for a native memory corruption bug in vivo OriginOS 7's `minikin::MeasuredData::boringLayoutUseMeasuredDataDoFLayout` (`/system/lib64/libminikin.so`).
+Minimal **100% public Android SDK API** reproducer (zero reflection, zero hidden APIs) and crash evidence for a native memory corruption bug in vivo OriginOS 7's `android.graphics.Paint` / `minikin::MeasuredData` (`/system/lib64/libminikin.so`).
 
 ## Affected Environment
 
@@ -14,24 +14,33 @@ Minimal reproducer and crash evidence for a native memory corruption bug in vivo
   - `/system/lib64/libhwui.so`: `a4956b4387242f754d16f11dff898cd3`
   - `/system/framework/arm64/boot-framework.oat`: `9a9967678e8d75dddcaa0aa051ddcce6129cf9b5`
 
-## Summary
+## Root Cause
 
-In React Native (Fabric / New Architecture, RN 0.86.3) apps such as `sh.paseo`, standard public Android text measurement (`android.text.BoringLayout.isBoring()`) is invoked frequently from background layout/JS threads (`mqt_v_js`) while streaming text updates.
+Two bugs combine to cause native heap corruption even when apps follow standard Android thread-safety rules (every thread owns its own `TextPaint` instance):
 
-On OriginOS 7, `BoringLayout.isBoring()` internally enters vivo's `Paint.boringLayoutUseMeasuredDataDoFLayout()` → `MeasuredData.boringLayoutUseMeasuredDataDoFLayout()` → `minikin::MeasuredData::boringLayoutUseMeasuredDataDoFLayout()`.
+1. **Java layer (`android.graphics.Paint.setClassVariablesFrom(Paint)` in `boot-framework.oat`)**:
+   When a `TextPaint` is copied via the standard public copy constructor `new TextPaint(basePaint)` or `paint.set(basePaint)`, vivo's `Paint.setClassVariablesFrom` **shallow-copies** the internal `mCurrentMeasuredData` reference:
+   ```java
+   this.mCurrentMeasuredData = src.mCurrentMeasuredData;
+   ```
+   Because `TextView.onMeasure()` attaches `TextView.mMeasuredData` to `TextView.mTextPaint`, any `TextPaint` copied from `tv.getPaint()` (or from another `TextPaint` with `mCurrentMeasuredData` set) silently shares the **same underlying C++ `minikin::MeasuredData` pointer** across all copies and threads.
 
-Disassembly of `libminikin.so` (`0x1de720`–`0x1de8ec`) shows that `boringLayoutUseMeasuredDataDoFLayout` clears (`end = begin`) and resizes (`std::vector<float>::__append(text.size(), 0.0f)`) five `std::vector<float>` members (`+0x00`, `+0x18`, `+0x30`, `+0x48`, `+0x60`) on `MeasuredData` with **no synchronization**.
+2. **Native layer (`minikin::MeasuredData` in `/system/lib64/libminikin.so`)**:
+   `BoringLayout.isBoring()` enters `minikin::MeasuredData::initMeasuredCharsDatas()` and `minikin::MeasuredData::boringLayoutUseMeasuredDataDoFLayout()` (`0x1de720`–`0x1de8ec`), which perform unlocked `clear()` (`end = begin`) and `std::vector<float>::__append(len, 0.0f)` on `std::vector<float>` members.
 
-When concurrent access or reallocation races occur:
-1. **Direct overflow write (`SEGV_ACCERR`)**: `end - begin` underflows, causing `__memcpy_aarch64_simd` to attempt a **4.29 GB** copy (`x2 = 0x00000000ffeac580`) and crash immediately. See [`crashes/paseo-2026-12-21-segv-accerr.txt`](crashes/paseo-2026-12-21-segv-accerr.txt).
-2. **Delayed heap corruption (`Scudo ERROR: chunk header is zero` / `SIGSEGV 0x8`)**: `std::vector<float>::__append` writes `0.0f` (`0x00000000`) over adjacent Scudo heap chunks, zeroing chunk headers or C++ vtable pointers and causing delayed crashes in unrelated destructors (`folly::dynamic::destroy()`, `ShadowNode::~ShadowNode()`, `EventEmitterWrapper.destroy()`).
-3. **UBSan abort in this minimal reproducer**: Reproduces in `< 0.5s` on `PD2502B_A_17.1.13.26.W10.V000L1` with `Abort message: 'ubsan: mul-overflow'` inside `std::vector<float>::__append` called from `minikin::MeasuredData::boringLayoutUseMeasuredDataDoFLayout`. See [`crashes/repro-2026-12-22-ubsan-mul-overflow.txt`](crashes/repro-2026-12-22-ubsan-mul-overflow.txt).
+When multiple threads concurrently call `BoringLayout.isBoring()` with their own `new TextPaint(basePaint)` copies:
+- **Direct overflow write (`SEGV_ACCERR`)**: In real apps such as `sh.paseo` (React Native Fabric 0.86.3), `end - begin` underflows and `__memcpy_aarch64_simd` attempts a **4.29 GB** copy (`x2 = 0x00000000ffeac580`). See [`crashes/paseo-2026-12-21-segv-accerr.txt`](crashes/paseo-2026-12-21-segv-accerr.txt).
+- **Delayed heap corruption (`Scudo ERROR: chunk header is zero` / `SIGSEGV 0x8`)**: `std::vector<float>::__append` writes `0.0f` (`0x00000000`) over adjacent Scudo heap chunks, zeroing chunk headers or C++ vtable pointers and crashing later in unrelated destructors (`folly::dynamic::destroy()`, `ShadowNode::~ShadowNode()`, `EventEmitterWrapper.destroy()`).
+- **Deterministic UBSan abort in this reproducer**: Reproduces in **~2 seconds** on `PD2502B_A_17.1.13.26.W10.V000L1` with `Abort message: 'ubsan: mul-overflow'` inside `std::vector<float>::__append` ← `minikin::MeasuredData::initMeasuredCharsDatas` ← `android.text.BoringLayout.isBoring`. See [`crashes/repro-2026-12-22-ubsan-mul-overflow.txt`](crashes/repro-2026-12-22-ubsan-mul-overflow.txt).
 
-## Note on Standard AOSP
+## Suggested Fix
 
-On standard AOSP devices (Pixel, etc.), `android.graphics.text.MeasuredData` and `Paint.boringLayoutUseMeasuredDataDoFLayout` do not exist; this reproducer catches `ClassNotFoundException` and exits cleanly without crashing.
+1. Do **not** shallow-copy `mCurrentMeasuredData` in `Paint.setClassVariablesFrom(Paint)` (set `this.mCurrentMeasuredData = null` or allocate an independent `MeasuredData` instance on copy).
+2. Guard `minikin::MeasuredData` vector mutations (`initMeasuredCharsDatas`, `boringLayoutUseMeasuredDataDoFLayout`, etc.) with synchronization or thread-local storage so concurrent calls cannot corrupt heap memory even if a `Paint` instance is shared.
 
-In real apps (`sh.paseo`), no reflection is used—the crash is reached through the standard public API `android.text.BoringLayout.isBoring()` (`#07 android.text.BoringLayout.isBoring+1596` → `#06 Paint.boringLayoutUseMeasuredDataDoFLayout` → `#02 libminikin.so`). This reproducer invokes the internal `MeasuredData` path directly to reliably hit the race window within 1 second for debugging and fix verification.
+## Behavior on Standard AOSP
+
+This reproducer uses **only standard public Android SDK APIs** (`TextView`, `TextView.measure()`, `new TextPaint(Paint)`, `BoringLayout.isBoring()`). Every worker thread operates on its own distinct `TextPaint` instance. On standard AOSP devices (Pixel, Android Emulator, etc.), all 50 rounds complete cleanly with zero crashes.
 
 ## Build & Run
 
@@ -46,7 +55,7 @@ adb shell am start -n com.repro.boringlayout/.MainActivity
 Check crash output:
 
 ```bash
-adb logcat -d -b crash | tail -n 40
+adb logcat -d -b crash | tail -n 50
 ```
 
 Prebuilt APK is also included at [`prebuilt/boring-repro.apk`](prebuilt/boring-repro.apk).
