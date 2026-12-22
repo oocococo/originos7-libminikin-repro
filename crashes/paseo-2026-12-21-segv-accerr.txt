@@ -1,0 +1,23 @@
+Time: 2026-12-21 22:03:14
+Softversion: PD2502B_A_17.1.13.26.W10.V000L1
+Build fingerprint: 'vivo/PD2502/PD2502:17/CP2A.260605.016_V000L1/261209140248:user/release-keys'
+Kernel Release: '6.12.81-android16-6-g653286294e02-abogki584972954-4k'
+ABI: 'arm64'
+Process uptime: 5619s
+Cmdline: sh.paseo
+pid: 12906, ppid: 1400, tid: 12992, name: mqt_v_js  >>> sh.paseo <<<
+signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0xb400006c325f3e70 (write)
+    x0  b400006c325f3e70  x1  b400006dc25c91b0  x2  00000000ffeac580  x3  b400006c325f3e70
+
+backtrace:
+      #00 pc 00000000000bd180  /apex/com.android.runtime/lib64/bionic/libc.so (__memcpy_aarch64_simd+256) (BuildId: 9dc1b229ba2b13ef9bd6a6fbca6b46d7)
+      #01 pc 000000000019e5b0  /system/lib64/libminikin.so (std::__1::vector<float, std::__1::allocator<float>>::__append(unsigned long, float const&)+368) (BuildId: 8662fdd546e68756934f67e0808be3f7)
+      #02 pc 00000000001de8ec  /system/lib64/libminikin.so (minikin::MeasuredData::boringLayoutUseMeasuredDataDoFLayout(minikin::U16StringPiece const&, float, bool, bool, bool, bool, bool, bool, int, int)+460) (BuildId: 8662fdd546e68756934f67e0808be3f7)
+      #03 pc 0000000000a0b644  /system/lib64/libhwui.so (android::nBoringLayoutUseMeasuredDataDoFLayout(_JNIEnv*, _jclass*, long, _jcharArray*, int, float, unsigned char, unsigned char, unsigned char, unsigned char, unsigned char, unsigned char, int, int) (.__uniq.315367260372103976452391561977897964053)+244) (BuildId: a4956b4387242f754d16f11dff898cd3)
+      #04 pc 0000000000f0ac84  /system/framework/arm64/boot-framework.oat (art_jni_trampoline+180) (BuildId: 9a9967678e8d75dddcaa0aa051ddcce6129cf9b5)
+      #05 pc 0000000000700db4  /system/framework/arm64/boot-framework.oat (android.graphics.text.MeasuredData.boringLayoutUseMeasuredDataDoFLayout+244) (BuildId: 9a9967678e8d75dddcaa0aa051ddcce6129cf9b5)
+      #06 pc 000000000068e7f0  /system/framework/arm64/boot-framework.oat (android.graphics.Paint.boringLayoutUseMeasuredDataDoFLayout+96) (BuildId: 9a9967678e8d75dddcaa0aa051ddcce6129cf9b5)
+      #07 pc 000000000098461c  /system/framework/arm64/boot-framework.oat (android.text.BoringLayout.isBoring+1596) (BuildId: 9a9967678e8d75dddcaa0aa051ddcce6129cf9b5)
+      #09 pc 00000000009708b4  .../sh.paseo/oat/arm64/base.odex (com.facebook.react.views.text.TextLayoutManager)
+      #12 pc 00000000009275bc  .../sh.paseo/oat/arm64/base.odex (com.facebook.react.fabric.FabricUIManager.measureText+1628)
+      #18 pc 0000000000515fb0  .../libreactnative.so (facebook::react::TextLayoutManager::measureCachedSpannableById+236)
