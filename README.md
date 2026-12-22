@@ -49,4 +49,4 @@ Check crash output:
 adb logcat -d -b crash | tail -n 40
 ```
 
-Prebuilt APK is also attached in [GitHub Releases](../../releases).
+Prebuilt APK is also included at [`prebuilt/boring-repro.apk`](prebuilt/boring-repro.apk).
