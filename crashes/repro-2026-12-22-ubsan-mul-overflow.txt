@@ -1,16 +1,54 @@
-Time: 2026-12-22 16:13:36
-Softversion: PD2502B_A_17.1.13.26.W10.V000L1
-Build fingerprint: 'vivo/PD2502/PD2502:17/CP2A.260605.016_V000L1/261209140248:user/release-keys'
-Cmdline: com.repro.boringlayout
-pid: 30375, signal 6 (SIGABRT)
-Abort message: 'ubsan: mul-overflow by 0x0000006fd3817614'
-
-backtrace:
-      #00 pc 00000000000ca9c0  /apex/com.android.runtime/lib64/bionic/libc.so (abort+160) (BuildId: 9dc1b229ba2b13ef9bd6a6fbca6b46d7)
-      #01 pc 0000000000180bc0  /system/lib64/libminikin.so (abort_with_message(char const*, unsigned long)+660) (BuildId: 8662fdd546e68756934f67e0808be3f7)
-      #02 pc 0000000000180c5c  /system/lib64/libminikin.so (__ubsan_handle_mul_overflow_minimal_abort+48) (BuildId: 8662fdd546e68756934f67e0808be3f7)
-      #03 pc 000000000019e610  /system/lib64/libminikin.so (std::__1::vector<float, std::__1::allocator<float>>::__append(unsigned long, float const&)+464) (BuildId: 8662fdd546e68756934f67e0808be3f7)
-      #04 pc 00000000001de87c  /system/lib64/libminikin.so (minikin::MeasuredData::boringLayoutUseMeasuredDataDoFLayout(minikin::U16StringPiece const&, float, bool, bool, bool, bool, bool, bool, int, int)+348) (BuildId: 8662fdd546e68756934f67e0808be3f7)
-      #05 pc 0000000000a0b644  /system/lib64/libhwui.so (android::nBoringLayoutUseMeasuredDataDoFLayout(_JNIEnv*, _jclass*, long, _jcharArray*, int, float, unsigned char, unsigned char, unsigned char, unsigned char, unsigned char, unsigned char, int, int) (.__uniq.315367260372103976452391561977897964053)+244) (BuildId: a4956b4387242f754d16f11dff898cd3)
-      #12 pc 00000000001b2680  /system/framework/framework.jar (offset 0x97c000) (android.graphics.text.MeasuredData.boringLayoutUseMeasuredDataDoFLayout+0)
-      #17 pc 0000000000173d4c  /system/framework/framework.jar (offset 0x97c000) (android.graphics.Paint.boringLayoutUseMeasuredDataDoFLayout+0)
+12-22 16:40:56.366 24235 24303 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 24303 (boring-pub-5), pid 24235 (ro.boringlayout)
+12-22 16:40:56.681 24318 24318 F DEBUG   : Softversion: PD2502B_A_17.1.13.26.W10.V000L1
+12-22 16:40:56.681 24318 24318 F DEBUG   : Time: 2026-12-22 16:40:56
+12-22 16:40:56.681 24318 24318 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-22 16:40:56.681 24318 24318 F DEBUG   : Build fingerprint: 'vivo/PD2502/PD2502:17/CP2A.260605.016_V000L1/261209140248:user/release-keys'
+12-22 16:40:56.681 24318 24318 F DEBUG   : Kernel Release: '6.12.81-android16-6-g653286294e02-abogki584972954-4k'
+12-22 16:40:56.681 24318 24318 F DEBUG   : Revision: '0'
+12-22 16:40:56.681 24318 24318 F DEBUG   : ABI: 'arm64'
+12-22 16:40:56.681 24318 24318 F DEBUG   : Timestamp: 2026-12-22 16:40:56.529390848+0800
+12-22 16:40:56.681 24318 24318 F DEBUG   : Process uptime: 2s
+12-22 16:40:56.681 24318 24318 F DEBUG   : Executable: /system/bin/app_process64
+12-22 16:40:56.681 24318 24318 F DEBUG   : Cmdline: com.repro.boringlayout
+12-22 16:40:56.681 24318 24318 F DEBUG   : pid: 24235, ppid: 1400, tid: 24303, name: boring-pub-5  >>> com.repro.boringlayout <<<
+12-22 16:40:56.681 24318 24318 F DEBUG   : uid: 10786
+12-22 16:40:56.681 24318 24318 F DEBUG   : tagged_addr_ctrl: 0000000000000001 (PR_TAGGED_ADDR_ENABLE)
+12-22 16:40:56.681 24318 24318 F DEBUG   : pac_enabled_keys: 000000000000000f (PR_PAC_APIAKEY, PR_PAC_APIBKEY, PR_PAC_APDAKEY, PR_PAC_APDBKEY)
+12-22 16:40:56.681 24318 24318 F DEBUG   : esr: 0000000092000006 (Data Abort Exception 0x24)
+12-22 16:40:56.681 24318 24318 F DEBUG   : signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+12-22 16:40:56.681 24318 24318 F DEBUG   : Abort message: 'ubsan: mul-overflow by 0x0000006fd3817614'
+12-22 16:40:56.681 24318 24318 F DEBUG   :     x0  0000000000000000  x1  0000000000005eef  x2  0000000000000006  x3  0000006d170f1c40
+12-22 16:40:56.681 24318 24318 F DEBUG   :     x4  352f2f2f2f2f2f77  x5  352f2f2f2f2f2f77  x6  352f2f2f2f2f2f77  x7  7f7f7f7f7f7f7f7f
+12-22 16:40:56.681 24318 24318 F DEBUG   :     x8  00000000000000f0  x9  ba726f12345352cf  x10 0000000000000001  x11 0000006ff8b14750
+12-22 16:40:56.681 24318 24318 F DEBUG   :     x12 0000006fd36aa000  x13 0000006d170f1cfb  x14 0000006d170f0a60  x15 00000000ebad6a89
+12-22 16:40:56.681 24318 24318 F DEBUG   :     x16 0000006ff8b85140  x17 0000006ff8b65e00  x18 0000006c9e2ec000  x19 0000000000005eab
+12-22 16:40:56.681 24318 24318 F DEBUG   :     x20 0000000000005eef  x21 00000000ffffffff  x22 0000006e424926a8  x23 0000000000000060
+12-22 16:40:56.681 24318 24318 F DEBUG   :     x24 0000000000000018  x25 0000006e62422a60  x26 0000000000000018  x27 0000006d170f1e04
+12-22 16:40:56.681 24318 24318 F DEBUG   :     x28 0000006d170f1e40  x29 0000006d170f1cc0
+12-22 16:40:56.681 24318 24318 F DEBUG   :     lr  0000006ff8af999c  sp  0000006d170f1c40  pc  0000006ff8af99c0  pst 0000000000001000
+12-22 16:40:56.681 24318 24318 F DEBUG   :     esr 0000000092000006  vg  0000000000000002
+12-22 16:40:56.681 24318 24318 F DEBUG   : 44 total frames
+12-22 16:40:56.681 24318 24318 F DEBUG   : backtrace:
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #00 pc 00000000000ca9c0  /apex/com.android.runtime/lib64/bionic/libc.so (abort+160) (BuildId: 9dc1b229ba2b13ef9bd6a6fbca6b46d7)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #01 pc 0000000000180bc0  /system/lib64/libminikin.so (abort_with_message(char const*, unsigned long)+660) (BuildId: 8662fdd546e68756934f67e0808be3f7)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #02 pc 0000000000180c5c  /system/lib64/libminikin.so (__ubsan_handle_mul_overflow_minimal_abort+48) (BuildId: 8662fdd546e68756934f67e0808be3f7)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #03 pc 000000000019e610  /system/lib64/libminikin.so (std::__1::vector<float, std::__1::allocator<float>>::__append(unsigned long, float const&)+464) (BuildId: 8662fdd546e68756934f67e0808be3f7)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #04 pc 00000000001de60c  /system/lib64/libminikin.so (minikin::MeasuredData::initMeasuredCharsDatas(int)+76) (BuildId: 8662fdd546e68756934f67e0808be3f7)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #05 pc 00000000003049a0  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+144) (BuildId: 9eb620519b4f81e03d9f273a83e4621e)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #06 pc 00000000002ed860  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+640) (BuildId: 9eb620519b4f81e03d9f273a83e4621e)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #07 pc 00000000008b3a40  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+1888) (BuildId: 9eb620519b4f81e03d9f273a83e4621e)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #08 pc 000000000071faec  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+300) (BuildId: 9eb620519b4f81e03d9f273a83e4621e)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #09 pc 00000000002988f8  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+8) (BuildId: 9eb620519b4f81e03d9f273a83e4621e)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #10 pc 00000000001b2828  /system/framework/framework.jar (offset 0x97c000) (android.graphics.text.MeasuredData.setTextLength+0)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #11 pc 00000000008b3be8  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2312) (BuildId: 9eb620519b4f81e03d9f273a83e4621e)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #12 pc 000000000071fc28  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+616) (BuildId: 9eb620519b4f81e03d9f273a83e4621e)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #13 pc 00000000002988f8  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+8) (BuildId: 9eb620519b4f81e03d9f273a83e4621e)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #14 pc 0000000000176eb4  /system/framework/framework.jar (offset 0x97c000) (android.graphics.Paint.setCurrentMeasuredDataTextLength+0)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #15 pc 00000000008b3be8  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2312) (BuildId: 9eb620519b4f81e03d9f273a83e4621e)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #16 pc 000000000071fc28  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+616) (BuildId: 9eb620519b4f81e03d9f273a83e4621e)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #17 pc 00000000002988f8  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+8) (BuildId: 9eb620519b4f81e03d9f273a83e4621e)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #18 pc 00000000002a8054  /system/framework/framework.jar (offset 0x1b52000) (android.text.BoringLayout.isBoring+0)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #23 pc 00000000002a82dc  /system/framework/framework.jar (offset 0x1b52000) (android.text.BoringLayout.isBoring+0)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #27 pc 00000000002a8038  /system/framework/framework.jar (offset 0x1b52000) (android.text.BoringLayout.isBoring+0)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #31 pc 00000000002a7ff8  /system/framework/framework.jar (offset 0x1b52000) (android.text.BoringLayout.isBoring+0)
+12-22 16:40:56.681 24318 24318 F DEBUG   :       #35 pc 00000000000005e8  [anon:dalvik-classes.dex .../com.repro.boringlayout/base.apk] (com.repro.boringlayout.MainActivity.lambda$onCreate$0+0)
